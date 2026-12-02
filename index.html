@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Powerball Number Generator</title>
+  <style>
+    :root {
+      --navy: #07152f;
+      --blue: #1769ff;
+      --red: #ed303c;
+      --cream: #f7f8fc;
+      --ink: #17213a;
+      --muted: #6e7891;
+      --line: #dde3ef;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 16%, rgba(23, 105, 255, 0.07), transparent 24rem),
+        linear-gradient(135deg, #f4f7fc 0%, #fff 100%);
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 34px 0 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(145deg, #307cff, #0b4fc8);
+      box-shadow: 0 8px 20px rgba(23, 105, 255, 0.24);
+      font-size: 18px;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #62708a;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #20b27a;
+      box-shadow: 0 0 0 4px rgba(32, 178, 122, 0.1);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: 390px;
+      border-radius: 24px;
+      background: var(--navy);
+      box-shadow: 0 24px 55px rgba(7, 21, 47, 0.16);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -110px;
+      bottom: -220px;
+      width: 480px;
+      height: 480px;
+      border: 80px solid rgba(255, 255, 255, 0.035);
+      border-radius: 50%;
+    }
+
+    .generator {
+      position: relative;
+      z-index: 1;
+      padding: 42px 44px;
+      color: white;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #9fb8ed;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 520px;
+      margin: 0 0 30px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    .numbers {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .ball {
+      width: 66px;
+      height: 66px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 50%;
+      background: white;
+      color: var(--navy);
+      font-size: 22px;
+      font-weight: 850;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .ball.power {
+      border: 0;
+      background: linear-gradient(145deg, #ff4a54, #ce1827);
+      color: white;
+      box-shadow: 0 10px 24px rgba(237, 48, 60, 0.28);
+    }
+
+    .ball.pop { animation: pop 260ms ease; }
+
+    @keyframes pop {
+      50% { transform: scale(1.12) rotate(4deg); }
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .generate {
+      height: 48px;
+      padding: 0 20px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(23, 105, 255, 0.25);
+      transition: 180ms ease;
+    }
+
+    .generate:hover {
+      transform: translateY(-2px);
+      background: #2475ff;
+    }
+
+    .copy {
+      height: 48px;
+      width: 48px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      color: white;
+      font-size: 17px;
+    }
+
+    .value-panel {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: 20px;
+      padding: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.065);
+      backdrop-filter: blur(12px);
+      color: white;
+    }
+
+    .value-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      color: #bdc9df;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #76dfa9;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .live::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #5bd39a;
+    }
+
+    .jackpot-input {
+      display: flex;
+      align-items: baseline;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 16px;
+    }
+
+    .jackpot-input span {
+      color: #87a0ca;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .jackpot-input input {
+      min-width: 0;
+      width: 150px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: white;
+      font: 800 34px/1.2 Inter, sans-serif;
+    }
+
+    .metric {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .metric-name {
+      color: #bdc9df;
+      font-size: 13px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .metric-result {
+      margin-top: 10px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .metric-result .metric-name {
+      color: white;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .metric-result .metric-value {
+      color: #75dfa9;
+      font-size: 25px;
+    }
+
+    .note {
+      margin: 14px 0 0;
+      color: #8294b5;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .below {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--white);
+      box-shadow: 0 10px 30px rgba(29, 48, 89, 0.06);
+    }
+
+    .history { padding: 22px 24px; }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .clear {
+      background: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .history-list { min-height: 78px; }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 42px;
+      border-top: 1px solid #edf0f5;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .history-row:first-child { border-top: 0; }
+
+    .mini-ball {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #edf2fb;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .mini-ball.power {
+      background: #ffebed;
+      color: var(--red);
+    }
+
+    .odds { padding: 22px 24px; }
+
+    .odds-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .odds-item {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--cream);
+    }
+
+    .odds-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .odds-item strong { font-size: 14px; }
+
+    @media (max-width: 850px) {
+      .hero, .below { grid-template-columns: 1fr; }
+      .value-panel { min-height: 280px; }
+      .hero { max-width: 680px; margin: 0 auto; }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 24px, 1120px); padding-top: 18px; }
+      .status { display: none; }
+      .generator { padding: 34px 22px; }
+      h1 { font-size: 42px; }
+      .numbers { flex-wrap: wrap; gap: 7px; }
+      .ball { width: 54px; height: 54px; font-size: 18px; }
+      .value-panel { margin: 12px; }
+      .below { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">★</div>
+        <div>
+          Powerball
+          <small>Number Studio</small>
+        </div>
+      </div>
+      <div class="status"><span class="status-dot"></span>Generator ready</div>
+    </header>
+
+    <section class="hero">
+      <div class="generator">
+        <p class="eyebrow">Quick pick</p>
+        <h1>Your lucky numbers</h1>
+        <div class="numbers" id="numbers" aria-live="polite"></div>
+        <div class="controls">
+          <button class="generate" id="generate" type="button">Generate numbers</button>
+          <button class="copy" id="copy" type="button" title="Copy numbers" aria-label="Copy numbers">⧉</button>
+        </div>
+      </div>
+
+      <aside class="value-panel">
+        <div class="value-label">
+          <span>Estimated jackpot</span>
+          <span class="live">Gross estimate</span>
+        </div>
+        <div class="jackpot-input">
+          <span>$</span>
+          <input id="jackpot" type="number" min="1" value="800" aria-label="Estimated jackpot in millions">
+          <span>M</span>
+        </div>
+        <div class="metric">
+          <span class="metric-name">Ticket cost</span>
+          <strong class="metric-value">$2.00</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-name">Average return</span>
+          <strong class="metric-value" id="averageReturn">$0.00</strong>
+        </div>
+        <div class="metric metric-result">
+          <span class="metric-name">Expected value</span>
+          <strong class="metric-value" id="expectedValue">$0.00</strong>
+        </div>
+        <p class="note">Illustrative gross value based on published prize odds. Taxes, cash options and shared prizes are excluded.</p>
+      </aside>
+    </section>
+
+    <section class="below">
+      <div class="card history">
+        <div class="card-head">
+          <h2>Recent picks</h2>
+          <button class="clear" id="clear" type="button">Clear</button>
+        </div>
+        <div class="history-list" id="history"></div>
+      </div>
+
+      <div class="card odds">
+        <div class="card-head"><h2>Key odds</h2></div>
+        <div class="odds-grid">
+          <div class="odds-item">
+            <span>Jackpot</span>
+            <strong>1 in 292.2M</strong>
+          </div>
+          <div class="odds-item">
+            <span>Any prize</span>
+            <strong>1 in 24.87</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const numbersElement = document.getElementById("numbers");
+    const historyElement = document.getElementById("history");
+    const jackpotInput = document.getElementById("jackpot");
+    let history = [];
+    let currentNumbers = [];
+
+    function randomUniqueNumbers(count, max) {
+      const pool = Array.from({ length: max }, (_, index) => index + 1);
+      for (let index = pool.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [pool[index], pool[randomIndex]] = [pool[randomIndex], pool[index]];
+      }
+      return pool.slice(0, count).sort((a, b) => a - b);
+    }
+
+    function formatNumber(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function renderNumbers(numbers) {
+      numbersElement.innerHTML = "";
+      numbers.whites.forEach((number) => {
+        const ball = document.createElement("div");
+        ball.className = "ball pop";
+        ball.textContent = formatNumber(number);
+        numbersElement.appendChild(ball);
+      });
+      const powerball = document.createElement("div");
+      powerball.className = "ball power pop";
+      powerball.textContent = formatNumber(numbers.powerball);
+      numbersElement.appendChild(powerball);
+    }
+
+    function renderHistory() {
+      if (!history.length) {
+        historyElement.innerHTML = '<div class="history-row">No picks generated yet</div>';
+        return;
+      }
+      historyElement.innerHTML = history.slice(0, 3).map((entry) => `
+        <div class="history-row">
+          ${entry.whites.map((number) => `<span class="mini-ball">${formatNumber(number)}</span>`).join("")}
+          <span class="mini-ball power">${formatNumber(entry.powerball)}</span>
+        </div>
+      `).join("");
+    }
+
+    function generate() {
+      currentNumbers = {
+        whites: randomUniqueNumbers(5, 69),
+        powerball: Math.floor(Math.random() * 26) + 1
+      };
+      history = [currentNumbers, ...history].slice(0, 3);
+      renderNumbers(currentNumbers);
+      renderHistory();
+    }
+
+    function calculateExpectedValue() {
+      const jackpotMillions = Math.max(0, Number(jackpotInput.value) || 0);
+      const jackpot = jackpotMillions * 1_000_000;
+      const grossPrizeValue =
+        jackpot / 292201338 +
+        1000000 / 11688054 +
+        50000 / 913129 +
+        100 / 36525 +
+        100 / 14494 +
+        7 / 579 +
+        7 / 701 +
+        4 / 91 +
+        4 / 38;
+
+      document.getElementById("averageReturn").textContent =
+        "$" + grossPrizeValue.toFixed(2);
+      document.getElementById("expectedValue").textContent =
+        "$" + (grossPrizeValue - 2).toFixed(2);
+    }
+
+    document.getElementById("generate").addEventListener("click", generate);
+    document.getElementById("clear").addEventListener("click", () => {
+      history = [];
+      renderHistory();
+    });
+    document.getElementById("copy").addEventListener("click", async () => {
+      if (!currentNumbers.whites) return;
+      const text = [...currentNumbers.whites, currentNumbers.powerball]
+        .map(formatNumber)
+        .join(" ");
+      try {
+        await navigator.clipboard.writeText(text);
+        const copyButton = document.getElementById("copy");
+        copyButton.textContent = "✓";
+        setTimeout(() => { copyButton.textContent = "⧉"; }, 1000);
+      } catch (_) {}
+    });
+
+    jackpotInput.addEventListener("input", calculateExpectedValue);
+    generate();
+    calculateExpectedValue();
+  </script>
+</body>
+</html>
